@@ -70,7 +70,7 @@ func Extension() *sdk.Extension {
 				),
 			}, nil
 		}
-		if readonly.IsReadOnlyTool(tool) {
+		if readonly.IsSharedReadOnlyTool(tool) {
 			return nil, nil
 		}
 		return map[string]any{
@@ -86,8 +86,9 @@ func Extension() *sdk.Extension {
 
 // allowlisted intersects the read-only set with a stable order. bash rides
 // along but every invocation is vetted by readonly.IsReadOnlyBash in the
-// tool_call handler.
+// tool_call handler; codemode rides along because its nested tool calls are
+// individually vetted by the same handler.
 func allowlisted() []string {
 	out := append([]string{}, readonly.ReadOnlyTools...)
-	return append(out, "bash")
+	return append(out, "bash", "codemode")
 }

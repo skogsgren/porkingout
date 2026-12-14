@@ -172,6 +172,9 @@ func Extension() *sdk.Extension {
 			return nil, nil
 		}
 
+		if readonly.IsSharedReadOnlyTool(toolName) {
+			return nil, nil
+		}
 		tools, err := ctx.GetAllTools()
 		if err != nil {
 			return nil, nil
