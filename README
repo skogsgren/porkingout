@@ -1,0 +1,18 @@
+personal pig (https://pi-in-go.dev/) setup, with extensions
+and everything.
+
+all the extensions are vibed, so use with caution! they're
+essentially mini-extensions that do one thing, and should be
+relatively straightforward to understand from the code
+itself.
+
+== SETUP
+
+clone the repo to ~/.pig:
+
+git clone https://github.com/skogsgren/porkingout ~/.pig
+
+if you already have pig installed, temporarily copy ~/.pig
+to a new folder and then copy back the diff
+
+" vim: set autoindent tw=60 cc=60 formatoptions+=t:

@@ -1,0 +1,20 @@
+# ignore everything at the root by default
+/*
+
+# repo bookkeeping
+!/.gitignore
+!/README
+
+# the agent config tree is the only thing we track
+!/agent/
+
+# ... minus runtime state, secrets, and artifacts
+/agent/auth.json
+/agent/mcp-auth.json
+/agent/models.json
+/agent/models-store.json
+/agent/sessions/
+/agent/crash-output/
+/agent/npm/
+/agent/web-search-cache/
+/agent/extensions/dynamic-discovery/

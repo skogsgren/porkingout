@@ -1,0 +1,22 @@
+{
+  "theme": "blue",
+  "defaultProvider": "litellm",
+  "defaultModel": "GLM-5.3-Flash",
+  "defaultThinkingLevel": "high",
+  "hideThinkingBlock": true,
+  "outputPad": 0,
+  "editorPaddingX": 0,
+  "autocompleteMaxVisible": 3,
+  "fullscreenScrollbar": "hidden",
+  "quietStartup": "header",
+  "markdown": {
+    "codeBlockIndent": ""
+  },
+  "packages": [
+    "npm:@pi-in-go/pigpen-websearch"
+  ],
+  "lastChangelogVersion": "1.7.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "51.0.0"
+  }
+}

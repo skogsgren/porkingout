@@ -1,0 +1,13 @@
+{
+  "tui.select.up": ["up", "ctrl+p"],
+  "tui.select.down": ["down", "ctrl+n"],
+  "app.model.cycleForward": [],
+  "app.session.rename": [],
+  "app.session.togglePath": [],
+  "app.models.toggleProvider": [],
+  "tui.altScreen.bottom": ["ctrl+end", "ctrl+g"],
+  "tui.altScreen.pageUp": ["pageUp", "ctrl+pageUp"],
+  "tui.altScreen.halfPageUp": ["ctrl+u"],
+  "tui.altScreen.pageDown": ["pageDown", "ctrl+pageDown"],
+  "tui.altScreen.halfPageDown": ["ctrl+d"]
+}
