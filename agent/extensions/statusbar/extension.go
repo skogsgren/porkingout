@@ -2,11 +2,9 @@
 package statusbar
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
-	"sync"
 
 	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
 )
@@ -16,44 +14,22 @@ const separator = " │ "
 func Extension() *sdk.Extension {
 	e := sdk.New("statusbar")
 
-	// Session cost. There is no host call for it: recompute it from the
-	// session entries on session_start (covers resume) and accumulate each
-	// assistant message_end afterwards.
-	var cost struct {
-		mu    sync.Mutex
-		total float64
-	}
+	// Session cost lives in the litellm-spend extension now, delivered as
+	// an ordinary extension status and rendered from ExtensionStatuses()
+	// below; the local per-session accumulator is gone.
 
 	install := func(ctx sdk.Context) {
 		// Ignored by the SDK when there is no UI or in RPC mode.
 		_ = ctx.SetFooterRenderer(func(width int) []string {
-			return renderLine(ctx, width, costTotal(&cost))
+			return renderLine(ctx, width)
 		})
 	}
 
 	e.OnEvent(sdk.EventSessionStart, func(ctx sdk.Context, _ map[string]any) (any, error) {
-		total := sessionCost(ctx)
-		cost.mu.Lock()
-		cost.total = total
-		cost.mu.Unlock()
 		install(ctx)
 		_, _ = ctx.OnThemeChange(func(ctx sdk.Context, _ sdk.UITheme) {
 			install(ctx)
 		})
-		return nil, nil
-	})
-
-	// The assistant message that just finished carries its own
-	// usage.cost.total; fold it in and re-push the footer.
-	e.OnEvent(sdk.EventMessageEnd, func(ctx sdk.Context, event map[string]any) (any, error) {
-		total, ok := messageCost(event)
-		if !ok {
-			return nil, nil
-		}
-		cost.mu.Lock()
-		cost.total += total
-		cost.mu.Unlock()
-		install(ctx)
 		return nil, nil
 	})
 
@@ -83,9 +59,9 @@ type segment struct {
 }
 
 // renderLine builds the single footer row, segments ordered most to least
-// valuable: extension statuses, model + thinking, context, cost, git branch.
+// valuable: extension statuses, model + thinking, context, git branch.
 // The base is dim; statuses render bold and colored.
-func renderLine(ctx sdk.Context, width int, cost float64) []string {
+func renderLine(ctx sdk.Context, width int) []string {
 	if width <= 0 {
 		return nil // the host has not reported a size yet
 	}
@@ -122,10 +98,6 @@ func renderLine(ctx sdk.Context, width int, cost float64) []string {
 		segs = append(segs, base(fmt.Sprintf("ctx %.0f%%", *usage.Percent)))
 	}
 
-	if cost > 0 {
-		segs = append(segs, base(formatCost(cost)))
-	}
-
 	if branch, ok := ctx.FooterData().GitBranch(); ok {
 		segs = append(segs, base(branch))
 	}
@@ -145,87 +117,22 @@ func renderLine(ctx sdk.Context, width int, cost float64) []string {
 	return []string{fit(parts, theme.Fg("dim", separator), width)}
 }
 
-// statusToken picks the theme color that makes a status stand out: the
-// read-only pin is a caution, everything else an accent. Both are required
-// theme roles, so Fg cannot panic on a loaded theme.
+// statusToken picks the theme color for a status: pace-over-budget is an
+// error, the daily pace delta is dim, the read-only pin is a caution,
+// everything else an accent. accent and warning are required theme roles,
+// and the bundled themes also define error, so Fg cannot panic on a loaded
+// theme.
 func statusToken(key string) string {
+	switch {
+	case strings.Contains(key, "-over"):
+		return "error"
+	case strings.Contains(key, "-delta"):
+		return "" // dim base
+	}
 	if strings.Contains(strings.ToLower(key), "plan") {
 		return "warning"
 	}
 	return "accent"
-}
-
-// costTotal reads the accumulated session cost.
-func costTotal(cost *struct {
-	mu    sync.Mutex
-	total float64
-}) float64 {
-	cost.mu.Lock()
-	defer cost.mu.Unlock()
-	return cost.total
-}
-
-// sessionCost sums usage.cost.total over the assistant messages of the
-// session entries (the raw JSONL shapes, as on disk).
-func sessionCost(ctx sdk.Context) float64 {
-	entries, err := ctx.GetEntries()
-	if err != nil {
-		return 0
-	}
-	total := 0.0
-	for _, raw := range entries {
-		var entry struct {
-			Type    string `json:"type"`
-			Message *struct {
-				Role  string `json:"role"`
-				Usage *struct {
-					Cost *struct {
-						Total *float64 `json:"total"`
-					} `json:"cost"`
-				} `json:"usage"`
-			} `json:"message"`
-		}
-		if json.Unmarshal(raw, &entry) != nil {
-			continue
-		}
-		if entry.Type == "message" && entry.Message != nil &&
-			entry.Message.Role == "assistant" && entry.Message.Usage != nil &&
-			entry.Message.Usage.Cost != nil && entry.Message.Usage.Cost.Total != nil {
-			total += *entry.Message.Usage.Cost.Total
-		}
-	}
-	return total
-}
-
-// messageCost extracts usage.cost.total of an assistant message_end event.
-// ok is false for every other message or when no cost was recorded.
-func messageCost(event map[string]any) (total float64, ok bool) {
-	msg, _ := event["message"].(map[string]any)
-	if msg == nil {
-		return 0, false
-	}
-	if role, _ := msg["role"].(string); role != "assistant" {
-		return 0, false
-	}
-	usage, _ := msg["usage"].(map[string]any)
-	if usage == nil {
-		return 0, false
-	}
-	cost, _ := usage["cost"].(map[string]any)
-	if cost == nil {
-		return 0, false
-	}
-	value, _ := cost["total"].(float64)
-	return value, true
-}
-
-// formatCost renders dollars with cent precision, widening only below one
-// cent so tiny amounts still show.
-func formatCost(cost float64) string {
-	if cost >= 0.01 {
-		return fmt.Sprintf("$%.2f", cost)
-	}
-	return fmt.Sprintf("$%.4f", cost)
 }
 
 // fit joins the segments with sep and drops trailing (least valuable)
