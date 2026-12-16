@@ -18,5 +18,13 @@
   "lastChangelogVersion": "1.7.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "51.0.0"
+  },
+  "modelAgentsMd": {
+    "overrides": [
+      {
+        "model": "Deepseek*",
+        "file": "agents/deepseek.md"
+      }
+    ]
   }
 }
