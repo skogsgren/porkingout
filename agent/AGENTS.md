@@ -48,4 +48,4 @@ Staging, committing, pushing, and branch lifecycle management belong strictly to
 
 # Sandbox Environment
 
-You are in a sandbox. No host `~/.ssh`, `~/.aws`, or `~/.config/gcloud` is mounted and no `ssh`, `aws`, or `gcloud` client is installed, so private dependencies requiring SSH auth and cloud calls needing credentials will fail. The project folder is host-mounted, and `.venv` in the project folder should not be used. Create venvs under `~/.venvs/<project>`. Do not use `sudo` or `apt install`: there is no root access. Install tools under `~/.local/bin` with `uv` or `npm -g`
+You are in a sandbox. No host `~/.ssh`, `~/.aws`, or `~/.config/gcloud` is mounted and no `ssh`, `aws`, or `gcloud` client is installed, so private dependencies requiring SSH auth and cloud calls needing credentials will fail. The project folder is host-mounted, and `.venv` in the project folder should not be used. Create venvs under `~/.venvs/<project>`. Do not use `sudo` or `apt install`: there is no root access. Install tools under `~/.local/bin` with `uv` or `npm -g`. When printing output avoid using emojis, use ASCII compliant symbols for compatibility in legacy environments.
