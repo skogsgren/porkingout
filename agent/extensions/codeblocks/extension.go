@@ -1,8 +1,7 @@
 // Pick a fenced code block the agent wrote and copy it to the clipboard.
 //
-// `alt+c` or `/codeblocks` (plus terminal-friendly fallbacks
-// `ctrl+shift+c` and `f8`) opens a newest-first list. Enter copies, Escape
-// cancels. Fence indentation and the common indentation of the block are
+// `ctrl+y` or `/codeblocks` (plus terminal-friendly fallback `f8`) opens a
+// newest-first list. Enter copies, Escape cancels. Fence indentation and the common indentation of the block are
 // removed, so pasted code starts at column 0.
 
 package codeblocks
@@ -318,7 +317,7 @@ func Extension() *sdk.Extension {
 		return pickAndCopy(ctx)
 	})
 
-	for _, key := range []string{"alt+c", "ctrl+shift+c", "f8"} {
+	for _, key := range []string{"ctrl+y", "f8"} {
 		description := "Copy a fenced code block written by the agent"
 		e.Shortcut(key, description, func(ctx sdk.Context) error {
 			return pickAndCopy(ctx)
